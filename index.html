@@ -124,7 +124,7 @@ textarea,input{width:100%;background:#f3e3b8;color:#2a1b08;border:0;border-radiu
 <button class="go" id="send">حطي الهدية تحت الهرم</button>
 <p id="err" role="alert"></p>
 <div id="after" class="hide">
-<p>هديتك نزلت. فاضل خطوة: ابعتيهالي على واتساب عشان توصلني، واختاري اسمي من القايمة.</p>
+<p>دوسي الزرار واختاري اسمي من القايمة.</p>
 <a class="go" id="wa" target="_blank" rel="noopener">ابعتيها لي على واتساب</a>
 <button class="go ghost" id="copy">انسخي الرسالة</button>
 </div>
@@ -168,10 +168,16 @@ $('send').onclick=function(){
  var m=$('msg').value.trim();
  if(!m){$('err').textContent='اكتبي رسالتك الأول.';return}
  $('err').textContent='';
- var g={b:pick,m:m};place(g,true);toScene();
+ var g={b:pick,m:m},btn=this;place(g,true);toScene();
  $('wa').href='https://wa.me/?text='+encodeURIComponent(text(g));
- $('after').className='';
  try{localStorage.setItem('gift',JSON.stringify(g))}catch(e){}
+ $('after').className='hide';btn.disabled=true;$('err').textContent='هديتك في الطريق ليا...';
+ var x=new XMLHttpRequest();
+ function done(ok){btn.disabled=false;$('err').textContent=ok?'هديتك وصلتني.':'موصلتش لوحدها، ابعتيهالي على واتساب.';$('after').className=ok?'hide':''}
+ var f=new FormData();f.append('access_key','195554b1-2fec-4c64-9e39-796493b6a79b');f.append('subject','هدية من prpr');f.append('box',names[g.b]);f.append('message',g.m);
+ x.open('POST','https://api.web3forms.com/submit');x.setRequestHeader('Accept','application/json');x.timeout=15000;
+ x.onload=function(){var ok=false;try{ok=JSON.parse(x.responseText).success===true}catch(e){}done(ok)};x.onerror=x.ontimeout=function(){done(false)};
+ x.send(f);
 };
 $('msg').oninput=function(){$('after').className='hide'};
 $('copy').onclick=function(){
@@ -206,7 +212,7 @@ $('slot').onclick=function(){
   },900);
  },1100);
 };
-try{var old=JSON.parse(localStorage.getItem('gift'));if(old&&art[old.b]){place(old,false)}}catch(e){}
+try{var old=JSON.parse(localStorage.getItem('gift'));if(old&&art[old.b]){place(old,false);choose(old.b);$('msg').value=old.m}}catch(e){}
 })();
 </script>
 </body>
